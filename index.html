@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PPLIO Universal Sync Tester</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background-color: #f4f4f9;
+            color: #333;
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        h1 {
+            color: #0085FF;
+            border-bottom: 2px solid #ddd;
+            padding-bottom: 10px;
+        }
+        .card {
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        .full-width { grid-column: span 2; }
+        
+        label {
+            font-weight: 600;
+            margin-bottom: 4px;
+            font-size: 14px;
+        }
+        input, select {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-family: inherit;
+            font-size: 14px;
+        }
+        input[type="text"] { font-family: monospace; }
+        
+        .help-text { font-size: 0.8em; color: #666; margin-top: 4px; }
+        
+        button {
+            border: none;
+            padding: 10px 15px;
+            font-size: 14px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+        .btn-primary { background-color: #0085FF; color: white; }
+        .btn-primary:hover { background-color: #006bce; }
+        .btn-success { background-color: #10B981; color: white; width: 100%; font-size: 16px; padding: 14px;}
+        .btn-success:hover { background-color: #059669; }
+        .btn-danger { background-color: #ef4444; color: white; padding: 4px 8px; font-size: 12px;}
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+        th, td {
+            text-align: left;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        th { background-color: #f8f9fa; }
+        
+        .output-section {
+            background: #eef6ff;
+            border: 1px solid #cce0ff;
+            display: none;
+        }
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #0085FF;
+            border-radius: 4px;
+            font-family: monospace;
+            box-sizing: border-box;
+            resize: vertical;
+        }
+
+        /* Group Toggling */
+        .schema-group { display: none; }
+        .schema-group.active { display: contents; }
+    </style>
+</head>
+<body>
+
+    <h1>PPLIO Universal Sync Tester</h1>
+
+    <div class="card">
+        <div class="form-grid">
+            <div class="form-group full-width">
+                <label for="secretKey">Secret Key (WebExtPSK):</label>
+                <input type="text" id="secretKey" placeholder="Required to generate the final hash...">
+            </div>
+            <div class="form-group full-width">
+                <label for="syncType">Select Target Endpoint (Payload Schema):</label>
+                <select id="syncType">
+                    <option value="domain">Domain Data (syncData)</option>
+                    <option value="task">Task Data (syncTaskData)</option>
+                    <option value="project">Project Data (syncProjectData)</option>
+                </select>
+                <div class="help-text">Switching schemas will clear your current payload queue.</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>1. Build Array Entries</h3>
+        <div class="form-grid" id="formContainer">
+
+            <div class="form-group" id="dateGroup">
+                <label for="createdDate">Created Date:</label>
+                <input type="date" id="createdDate">
+            </div>
+            <div class="form-group" id="timeGroup">
+                <label for="createdTime">Created Time:</label>
+                <input type="time" id="createdTime" step="1">
+            </div>
+
+            <div class="schema-group active" data-schema="domain">
+                <div class="form-group full-width">
+                    <label for="domain_ruleGuid">Rule Guid:</label>
+                    <input type="text" id="domain_ruleGuid" placeholder="e.g., 550e8400-e29b-41d4-a716-446655440000">
+                </div>
+                <div class="form-group">
+                    <label for="domain_activeTime">Active Time (Secs):</label>
+                    <input type="number" id="domain_activeTime" value="120" min="0">
+                </div>
+                <div class="form-group">
+                    <label for="domain_idleTime">Idle Time (Secs):</label>
+                    <input type="number" id="domain_idleTime" value="15" min="0">
+                </div>
+                <div class="form-group full-width">
+                    <label for="domain_inputFreq">Input Frequency:</label>
+                    <input type="number" id="domain_inputFreq" value="45" min="0">
+                </div>
+            </div>
+
+            <div class="schema-group" data-schema="task">
+                <div class="form-group full-width">
+                    <label for="task_id">Task ID (GUID):</label>
+                    <input type="text" id="task_id" placeholder="e.g., 1234abcd-5678-efgh-9012-ijklmnopqrst">
+                </div>
+                <div class="form-group full-width">
+                    <label for="task_time">Time Spent (Secs):</label>
+                    <input type="number" id="task_time" value="300" min="0">
+                </div>
+            </div>
+
+            <div class="schema-group" data-schema="project">
+                <div class="form-group">
+                    <label for="project_id">Project ID:</label>
+                    <input type="text" id="project_id" placeholder="Project GUID">
+                </div>
+                <div class="form-group">
+                    <label for="project_teamId">Team ID (Optional):</label>
+                    <input type="text" id="project_teamId" placeholder="Team GUID">
+                </div>
+                <div class="form-group full-width">
+                    <label for="project_time">Time Spent (Secs):</label>
+                    <input type="number" id="project_time" value="600" min="0">
+                </div>
+            </div>
+
+        </div>
+        <button class="btn-primary" id="addEntryBtn" style="margin-top: 15px; width: 100%;">Add to Payload Queue</button>
+    </div>
+
+    <div class="card">
+        <h3>2. Current Payload Queue (<span id="entryCount">0</span> objects)</h3>
+        <table id="payloadTable">
+            <thead id="tableHead">
+                </thead>
+            <tbody id="tableBody">
+                </tbody>
+        </table>
+    </div>
+
+    <button class="btn-success" id="generateBtn">Generate Secure API URL Params</button>
+
+    <div class="card output-section" id="outputSection">
+        <h3>Generated Results:</h3>
+        <div class="form-group" style="margin-bottom: 15px;">
+            <label>JSON Payload (Array of Objects):</label>
+            <textarea id="outJson" rows="8" readonly></textarea>
+        </div>
+        <div class="form-group">
+            <label>Full URL Query String:</label>
+            <textarea id="outQuery" rows="3" readonly></textarea>
+            <div class="help-text">Append this to your POST request. (Body must be empty).</div>
+        </div>
+    </div>
+
+    <script>
+        let payloadQueue = [];
+        let currentSchema = 'domain';
+
+        // Initialize Defaults
+        window.onload = () => {
+            const now = new Date();
+            document.getElementById('createdDate').value = now.toISOString().split('T')[0];
+            document.getElementById('createdTime').value = now.toTimeString().split(' ')[0];
+            updateTableHeaders();
+        };
+
+        // --- UI Interactions ---
+
+        // Handle Schema Switching
+        document.getElementById('syncType').addEventListener('change', (e) => {
+            currentSchema = e.target.value;
+            payloadQueue = []; // Clear queue on switch to prevent schema mixing
+            
+            // Toggle form fields
+            document.querySelectorAll('.schema-group').forEach(el => el.classList.remove('active'));
+            document.querySelector(`.schema-group[data-schema="${currentSchema}"]`).classList.add('active');
+            
+            // Task endpoint doesn't use CreatedTime, hide it for clarity
+            document.getElementById('timeGroup').style.display = currentSchema === 'task' ? 'none' : 'flex';
+
+            document.getElementById('outputSection').style.display = 'none';
+            updateTableHeaders();
+            renderTable();
+        });
+
+        // Add Entry to Queue
+        document.getElementById('addEntryBtn').addEventListener('click', () => {
+            let entry = {};
+            const date = document.getElementById('createdDate').value;
+            const time = document.getElementById('createdTime').value;
+
+            if (currentSchema === 'domain') {
+                const guid = document.getElementById('domain_ruleGuid').value.trim();
+                if(!guid) return alert("Rule Guid is required.");
+                const active = parseInt(document.getElementById('domain_activeTime').value) || 0;
+                const idle = parseInt(document.getElementById('domain_idleTime').value) || 0;
+                
+                entry = {
+                    RuleGuid: guid,
+                    ActiveTimeInSeconds: active + idle, // Extension logic combines them
+                    IdleTimeInSeconds: idle,
+                    InputFrequency: parseInt(document.getElementById('domain_inputFreq').value) || 0,
+                    CreatedDate: date,
+                    CreatedTime: time
+                };
+            } 
+            else if (currentSchema === 'task') {
+                const taskId = document.getElementById('task_id').value.trim();
+                if(!taskId) return alert("Task ID is required.");
+                
+                entry = {
+                    TaskId: taskId,
+                    TimeInSecs: parseInt(document.getElementById('task_time').value) || 0,
+                    CreatedDate: date
+                    // Note: Task sync does not send CreatedTime
+                };
+            } 
+            else if (currentSchema === 'project') {
+                const projectId = document.getElementById('project_id').value.trim();
+                if(!projectId) return alert("Project ID is required.");
+                
+                entry = {
+                    ProjectId: projectId,
+                    TeamId: document.getElementById('project_teamId').value.trim() || null,
+                    TimeSpentInSecs: parseInt(document.getElementById('project_time').value) || 0,
+                    IsV2: true, // Hardcoded in extension
+                    CreatedDate: date,
+                    CreatedTime: time
+                };
+            }
+
+            payloadQueue.push(entry);
+            renderTable();
+        });
+
+        // Update Table Headers based on Schema
+        function updateTableHeaders() {
+            const thead = document.getElementById('tableHead');
+            if (currentSchema === 'domain') {
+                thead.innerHTML = `<tr><th>RuleGuid</th><th>Total Time (s)</th><th>Idle Time</th><th>Action</th></tr>`;
+            } else if (currentSchema === 'task') {
+                thead.innerHTML = `<tr><th>TaskId</th><th>Time (s)</th><th>Date</th><th>Action</th></tr>`;
+            } else if (currentSchema === 'project') {
+                thead.innerHTML = `<tr><th>ProjectId</th><th>Time (s)</th><th>TeamId</th><th>Action</th></tr>`;
+            }
+        }
+
+        // Render Table Rows
+        function renderTable() {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+            document.getElementById('entryCount').innerText = payloadQueue.length;
+
+            payloadQueue.forEach((item, index) => {
+                const tr = document.createElement('tr');
+                if (currentSchema === 'domain') {
+                    tr.innerHTML = `<td><code>${item.RuleGuid.substring(0,8)}...</code></td><td>${item.ActiveTimeInSeconds}</td><td>${item.IdleTimeInSeconds}</td>`;
+                } else if (currentSchema === 'task') {
+                    tr.innerHTML = `<td><code>${item.TaskId.substring(0,8)}...</code></td><td>${item.TimeInSecs}</td><td>${item.CreatedDate}</td>`;
+                } else if (currentSchema === 'project') {
+                    tr.innerHTML = `<td><code>${item.ProjectId.substring(0,8)}...</code></td><td>${item.TimeSpentInSecs}</td><td>${item.TeamId || 'N/A'}</td>`;
+                }
+                tr.innerHTML += `<td><button class="btn-danger" onclick="removeEntry(${index})">Remove</button></td>`;
+                tbody.appendChild(tr);
+            });
+            
+            document.getElementById('outputSection').style.display = 'none';
+        }
+
+        window.removeEntry = function(index) {
+            payloadQueue.splice(index, 1);
+            renderTable();
+        }
+
+        // --- Cryptography ---
+        function utf8ToBase64(str) {
+            try {
+                const utf8Bytes = new TextEncoder().encode(str);
+                let binaryString = "";
+                for (let i = 0; i < utf8Bytes.length; i++) {
+                    binaryString += String.fromCharCode(utf8Bytes[i]);
+                }
+                return btoa(binaryString);
+            } catch (e) { return null; }
+        }
+
+        async function computeHMACSHA256(data, secretKey) {
+            try {
+                const encoder = new TextEncoder();
+                const keyMaterial = await crypto.subtle.importKey("raw", encoder.encode(secretKey), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+                const signatureBuffer = await crypto.subtle.sign("HMAC", keyMaterial, encoder.encode(data));
+                return Array.from(new Uint8Array(signatureBuffer)).map(b => b.toString(16).padStart(2, "0")).join("");
+            } catch (e) { return null; }
+        }
+
+        // --- Generation Logic ---
+        document.getElementById('generateBtn').addEventListener('click', async () => {
+            if (payloadQueue.length === 0) return alert("Please add at least one entry to the payload queue.");
+            
+            const secretKey = document.getElementById('secretKey').value.trim();
+            if (!secretKey) return alert("Please enter your Secret Key (WebExtPSK).");
+
+            const rawJsonStr = JSON.stringify(payloadQueue);
+            const base64EncodedPayload = utf8ToBase64(rawJsonStr);
+            const hmacSignature = await computeHMACSHA256(base64EncodedPayload, secretKey);
+
+            if (!hmacSignature) return alert("Failed to generate HMAC signature.");
+
+            const queryParams = `?payload=${encodeURIComponent(base64EncodedPayload)}&hash=${encodeURIComponent(hmacSignature)}`;
+            
+            document.getElementById('outJson').value = JSON.stringify(payloadQueue, null, 2);
+            document.getElementById('outQuery').value = queryParams;
+            document.getElementById('outputSection').style.display = 'block';
+        });
+    </script>
+</body>
+</html>
