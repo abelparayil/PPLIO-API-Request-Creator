@@ -1,375 +1,189 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PPLIO Universal Sync Tester</title>
-    <style>
-        body {
-            font-family: system-ui, -apple-system, sans-serif;
-            background-color: #f4f4f9;
-            color: #333;
-            max-width: 900px;
-            margin: 40px auto;
-            padding: 20px;
-            line-height: 1.6;
-        }
-        h1 {
-            color: #0085FF;
-            border-bottom: 2px solid #ddd;
-            padding-bottom: 10px;
-        }
-        .card {
-            background: #fff;
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-            margin-bottom: 20px;
-        }
-        .form-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
-        }
-        .form-group {
-            display: flex;
-            flex-direction: column;
-        }
-        .full-width { grid-column: span 2; }
-        
-        label {
-            font-weight: 600;
-            margin-bottom: 4px;
-            font-size: 14px;
-        }
-        input, select {
-            padding: 10px;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            font-family: inherit;
-            font-size: 14px;
-        }
-        input[type="text"] { font-family: monospace; }
-        
-        .help-text { font-size: 0.8em; color: #666; margin-top: 4px; }
-        
-        button {
-            border: none;
-            padding: 10px 15px;
-            font-size: 14px;
-            border-radius: 4px;
-            cursor: pointer;
-            font-weight: bold;
-            transition: 0.2s;
-        }
-        .btn-primary { background-color: #0085FF; color: white; }
-        .btn-primary:hover { background-color: #006bce; }
-        .btn-success { background-color: #10B981; color: white; width: 100%; font-size: 16px; padding: 14px;}
-        .btn-success:hover { background-color: #059669; }
-        .btn-danger { background-color: #ef4444; color: white; padding: 4px 8px; font-size: 12px;}
+<html lang="en"><head><meta charset="utf-8"><title>PPLIO Universal Sync Tester</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;
+--paper:light-dark(#fbfbfa,#1d2022);--tray:light-dark(#ecedea,#16181a);--well:light-dark(#ffffff,#24282a);
+--ink:light-dark(#24292b,#e3e5e3);--soft:light-dark(#5b6365,#a0a8a8);--line:light-dark(#d5d8d4,#363b3d);--edge:light-dark(#8b9493,#69716f);
+--accent:light-dark(#3e5661,#a9bfc8);--on:light-dark(#ffffff,#192024);--tint:light-dark(#dfe5e5,#2c3639);
+--good:light-dark(#40634b,#9dbfa5);--goodbg:light-dark(#dde6dd,#26332a);--bad:light-dark(#8a4238,#dba298);--badbg:light-dark(#f0e0dc,#3a2825);
+--sans:"IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--paper);color:var(--ink);font:16px/1.5 var(--sans);overflow-x:clip}
+header{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:center;justify-content:space-between;padding:22px var(--g);border-bottom:1px solid var(--line)}
+:root{--g:clamp(16px,3vw,40px)}
+h1{margin:0;font-size:25px;line-height:1.2;font-weight:600;letter-spacing:-.012em}
+header p{margin:4px 0 0;color:var(--soft);max-width:68ch}
+h2{margin:0;font-size:18px;line-height:1.3;font-weight:600}
+main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+main>section{padding:28px var(--g) 36px;display:flex;flex-direction:column;gap:20px}
+.out{background:var(--tray);border-left:1px solid var(--line)}
+.grow{flex:1;display:flex;flex-direction:column}
+label,.lab{display:block;font-size:15px;font-weight:500;margin-bottom:6px}
+.hint{margin:6px 0 0;font-size:14px;color:var(--soft)}
+code{font-family:var(--mono);font-size:.92em;overflow-wrap:anywhere}
+input,textarea{width:100%;min-height:44px;padding:10px 12px;font:16px/1.5 var(--sans);color:var(--ink);background:var(--well);border:1px solid var(--edge);border-radius:5px}
+textarea,.m{font-family:var(--mono);font-size:16px}
+textarea{resize:vertical;min-height:180px;line-height:1.55}
+.grow textarea{flex:1}
+::placeholder{color:var(--soft);opacity:1}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[aria-invalid=true]{border-color:var(--bad)}
+button{min-height:44px;padding:0 16px;font:500 16px var(--sans);color:var(--ink);background:transparent;border:1px solid var(--edge);border-radius:5px;cursor:pointer}
+button:hover{background:var(--tint)}
+.go{background:var(--accent);border-color:var(--accent);color:var(--on);padding:0 22px}
+.go:hover{background:color-mix(in srgb,var(--accent) 86%,var(--ink))}
+.go:disabled{opacity:.6;cursor:default}
+.quiet{border-color:transparent;color:var(--accent);padding:0 10px}.out .quiet{margin-right:-10px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.between{justify-content:space-between}
+.secret{display:flex}.secret input{border-radius:5px 0 0 5px}.secret button{flex:none;border-left:0;border-radius:0 5px 5px 0;background:var(--well);width:70px;padding:0}
+.err{margin:6px 0 0;color:var(--bad);font-size:15px}.err:empty{display:none}
+.status{padding:14px 16px;border-radius:5px;background:var(--tint)}
+.status b{display:block;font-weight:600}.status p{margin:2px 0 0;font-size:15px}
+.status code{display:block;margin-top:2px}
+.status.good{background:var(--goodbg)}.status.good b{color:var(--good)}
+.status.bad{background:var(--badbg)}.status.bad b{color:var(--bad)}
+.status dl{margin:10px 0 0;display:grid;gap:8px;font-size:14px}.status dt{color:var(--soft)}.status dd{margin:0;font-family:var(--mono);overflow-wrap:anywhere}
+pre{flex:1;margin:0;min-height:200px;padding:16px;font:15px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;background:var(--well);border:1px solid var(--line);border-radius:5px}
+pre .k{color:var(--accent);font-weight:500}pre .s{color:var(--good)}pre .n{color:var(--bad)}pre .l{color:var(--soft)}
+.empty{flex:1;display:grid;place-content:center;text-align:center;min-height:200px;padding:24px;color:var(--soft);border:1px dashed var(--edge);border-radius:5px}
+.stale{opacity:.45}
+[hidden]{display:none!important}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}.out{border-left:0;border-top:1px solid var(--line)}main>section{padding-block:22px 28px}.grow textarea{min-height:240px}}
+@media(prefers-reduced-motion:no-preference){button{transition:background-color .15s}.stale{transition:opacity .15s}}
 
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 10px;
-            font-size: 14px;
-        }
-        th, td {
-            text-align: left;
-            padding: 10px;
-            border-bottom: 1px solid #eee;
-        }
-        th { background-color: #f8f9fa; }
-        
-        .output-section {
-            background: #eef6ff;
-            border: 1px solid #cce0ff;
-            display: none;
-        }
-        textarea {
-            width: 100%;
-            padding: 10px;
-            border: 1px solid #0085FF;
-            border-radius: 4px;
-            font-family: monospace;
-            box-sizing: border-box;
-            resize: vertical;
-        }
+fieldset{border:0;margin:0;padding:0}legend{padding:0}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--edge);border-radius:5px;overflow:hidden;background:var(--well)}
+.seg label{margin:0;padding:9px 12px;cursor:pointer;border-left:1px solid var(--line);position:relative}.seg label:first-child{border-left:0}
+.seg input{position:absolute;opacity:0;inset:0;min-height:0;cursor:pointer}
+.seg span{display:block;font-size:13px;font-weight:400;color:var(--soft);overflow-wrap:anywhere}
+.seg label:has(:checked){background:var(--accent);color:var(--on)}.seg label:has(:checked) span{color:inherit}
+.seg label:has(:focus-visible){outline:2px solid var(--ink);outline-offset:-4px}
+@media(max-width:480px){.seg label{padding-inline:8px}.seg span{font-size:12px}}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 16px}.full{grid-column:1/-1}
+table{width:100%;border-collapse:collapse;font-size:15px}th{text-align:left;font-weight:500;color:var(--soft);padding:0 10px 8px 0;border-bottom:1px solid var(--edge)}
+td{padding:4px 10px 4px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}th:last-child,td:last-child{text-align:right;padding-right:0}
+.sign{padding-top:20px;border-top:1px solid var(--line)}.sign .row{align-items:end}.sign .row>div{flex:1 1 240px}
+.empty{min-height:120px;flex:none}
+#outputSection{display:grid;gap:20px}pre{max-height:340px;overflow:auto}#outQuery{min-height:0;white-space:pre-wrap;word-break:break-all;overflow-wrap:anywhere}
+</style></head><body>
+<header><div><h1>PPLIO Universal Sync Tester</h1><p>Builds a payload and signs it, ready to append to a sync request.</p></div>
+<div class="row"><button id="sample">Load sample</button><button id="clear">Clear</button></div></header>
+<main><section>
+<fieldset><legend class="lab">Endpoint</legend><div class="seg">
+<label>Domain<span>syncData</span><input type="radio" name="syncType" value="domain" checked></label>
+<label>Task<span>syncTaskData</span><input type="radio" name="syncType" value="task"></label>
+<label>Project<span>syncProjectData</span><input type="radio" name="syncType" value="project"></label></div>
+<p class="hint">Switching endpoint clears the queue.</p></fieldset>
+<form id="form" novalidate><h2 style="margin-bottom:16px">New entry</h2><div class="grid" id="fields"></div>
+<div style="margin-top:20px"><button class="go" id="addEntryBtn">Add to queue</button></div></form>
+</section><section class="out">
+<div class="row between"><h2>Queue</h2><span class="hint" style="margin:0" id="entryCount" aria-live="polite"></span></div>
+<div class="empty" id="empty">No entries yet. Fill in the form and add one.</div>
+<table id="payloadTable"><thead id="tableHead"></thead><tbody id="tableBody"></tbody></table>
+<div class="sign"><div class="row"><div><label for="secretKey">Secret key (WebExtPSK)</label><div class="secret"><input class="m" type="password" id="secretKey" autocomplete="off" placeholder="Needed to sign the payload"><button type="button" aria-label="Show or hide the secret key">Show</button></div></div>
+<button class="go" id="generateBtn">Generate URL params</button></div><p class="err" id="gerr" role="alert"></p></div>
+<div id="outputSection" hidden aria-live="polite">
+<div><div class="row between"><h2>URL query string</h2><button class="quiet" id="copyQ">Copy query string</button></div><pre id="outQuery" tabindex="0"></pre><p class="hint">Append this to your POST request and leave the body empty.</p></div>
+<div><div class="row between"><h2>JSON payload</h2><button class="quiet" id="copyJ">Copy JSON</button></div><pre id="outJson" tabindex="0"></pre></div></div>
+</section></main>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+// Colours a formatted JSON string. Everything is escaped before it becomes markup.
+const tint = json => json.replace(/("(?:\\.|[^"\\])*")(\s*:)?|\b(?:true|false|null)\b|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g, (m, str, colon) =>
+  str ? `\u0001${colon ? 'k' : 's'}\u0002${str}\u0003${colon || ''}` : `\u0001${/^[tfn]/.test(m) ? 'l' : 'n'}\u0002${m}\u0003`)
+  .replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';')
+  .replace(/\u0001(\w)\u0002/g, '<span class="$1">').replace(/\u0003/g, '</span>');
+document.querySelectorAll('.secret button').forEach(b => b.onclick = () => {
+  const i = b.previousElementSibling, show = i.type === 'password';
+  i.type = show ? 'text' : 'password';
+  b.textContent = show ? 'Hide' : 'Show';
+});
+async function copy(btn, text) {
+  const was = btn.dataset.t ||= btn.textContent;
+  try { await navigator.clipboard.writeText(text); btn.textContent = 'Copied'; }
+  catch { btn.textContent = 'Copy blocked'; }
+  setTimeout(() => btn.textContent = was, 1500);
+}
 
-        /* Group Toggling */
-        .schema-group { display: none; }
-        .schema-group.active { display: contents; }
-    </style>
-</head>
-<body>
-
-    <h1>PPLIO Universal Sync Tester</h1>
-
-    <div class="card">
-        <div class="form-grid">
-            <div class="form-group full-width">
-                <label for="secretKey">Secret Key (WebExtPSK):</label>
-                <input type="text" id="secretKey" placeholder="Required to generate the final hash...">
-            </div>
-            <div class="form-group full-width">
-                <label for="syncType">Select Target Endpoint (Payload Schema):</label>
-                <select id="syncType">
-                    <option value="domain">Domain Data (syncData)</option>
-                    <option value="task">Task Data (syncTaskData)</option>
-                    <option value="project">Project Data (syncProjectData)</option>
-                </select>
-                <div class="help-text">Switching schemas will clear your current payload queue.</div>
-            </div>
-        </div>
-    </div>
-
-    <div class="card">
-        <h3>1. Build Array Entries</h3>
-        <div class="form-grid" id="formContainer">
-
-            <div class="form-group" id="dateGroup">
-                <label for="createdDate">Created Date:</label>
-                <input type="date" id="createdDate">
-            </div>
-            <div class="form-group" id="timeGroup">
-                <label for="createdTime">Created Time:</label>
-                <input type="time" id="createdTime" step="1">
-            </div>
-
-            <div class="schema-group active" data-schema="domain">
-                <div class="form-group full-width">
-                    <label for="domain_ruleGuid">Rule Guid:</label>
-                    <input type="text" id="domain_ruleGuid" placeholder="e.g., 550e8400-e29b-41d4-a716-446655440000">
-                </div>
-                <div class="form-group">
-                    <label for="domain_activeTime">Active Time (Secs):</label>
-                    <input type="number" id="domain_activeTime" value="120" min="0">
-                </div>
-                <div class="form-group">
-                    <label for="domain_idleTime">Idle Time (Secs):</label>
-                    <input type="number" id="domain_idleTime" value="15" min="0">
-                </div>
-                <div class="form-group full-width">
-                    <label for="domain_inputFreq">Input Frequency:</label>
-                    <input type="number" id="domain_inputFreq" value="45" min="0">
-                </div>
-            </div>
-
-            <div class="schema-group" data-schema="task">
-                <div class="form-group full-width">
-                    <label for="task_id">Task ID (GUID):</label>
-                    <input type="text" id="task_id" placeholder="e.g., 1234abcd-5678-efgh-9012-ijklmnopqrst">
-                </div>
-                <div class="form-group full-width">
-                    <label for="task_time">Time Spent (Secs):</label>
-                    <input type="number" id="task_time" value="300" min="0">
-                </div>
-            </div>
-
-            <div class="schema-group" data-schema="project">
-                <div class="form-group">
-                    <label for="project_id">Project ID:</label>
-                    <input type="text" id="project_id" placeholder="Project GUID">
-                </div>
-                <div class="form-group">
-                    <label for="project_teamId">Team ID (Optional):</label>
-                    <input type="text" id="project_teamId" placeholder="Team GUID">
-                </div>
-                <div class="form-group full-width">
-                    <label for="project_time">Time Spent (Secs):</label>
-                    <input type="number" id="project_time" value="600" min="0">
-                </div>
-            </div>
-
-        </div>
-        <button class="btn-primary" id="addEntryBtn" style="margin-top: 15px; width: 100%;">Add to Payload Queue</button>
-    </div>
-
-    <div class="card">
-        <h3>2. Current Payload Queue (<span id="entryCount">0</span> objects)</h3>
-        <table id="payloadTable">
-            <thead id="tableHead">
-                </thead>
-            <tbody id="tableBody">
-                </tbody>
-        </table>
-    </div>
-
-    <button class="btn-success" id="generateBtn">Generate Secure API URL Params</button>
-
-    <div class="card output-section" id="outputSection">
-        <h3>Generated Results:</h3>
-        <div class="form-group" style="margin-bottom: 15px;">
-            <label>JSON Payload (Array of Objects):</label>
-            <textarea id="outJson" rows="8" readonly></textarea>
-        </div>
-        <div class="form-group">
-            <label>Full URL Query String:</label>
-            <textarea id="outQuery" rows="3" readonly></textarea>
-            <div class="help-text">Append this to your POST request. (Body must be empty).</div>
-        </div>
-    </div>
-
-    <script>
-        let payloadQueue = [];
-        let currentSchema = 'domain';
-
-        // Initialize Defaults
-        window.onload = () => {
-            const now = new Date();
-            document.getElementById('createdDate').value = now.toISOString().split('T')[0];
-            document.getElementById('createdTime').value = now.toTimeString().split(' ')[0];
-            updateTableHeaders();
-        };
-
-        // --- UI Interactions ---
-
-        // Handle Schema Switching
-        document.getElementById('syncType').addEventListener('change', (e) => {
-            currentSchema = e.target.value;
-            payloadQueue = []; // Clear queue on switch to prevent schema mixing
-            
-            // Toggle form fields
-            document.querySelectorAll('.schema-group').forEach(el => el.classList.remove('active'));
-            document.querySelector(`.schema-group[data-schema="${currentSchema}"]`).classList.add('active');
-            
-            // Task endpoint doesn't use CreatedTime, hide it for clarity
-            document.getElementById('timeGroup').style.display = currentSchema === 'task' ? 'none' : 'flex';
-
-            document.getElementById('outputSection').style.display = 'none';
-            updateTableHeaders();
-            renderTable();
-        });
-
-        // Add Entry to Queue
-        document.getElementById('addEntryBtn').addEventListener('click', () => {
-            let entry = {};
-            const date = document.getElementById('createdDate').value;
-            const time = document.getElementById('createdTime').value;
-
-            if (currentSchema === 'domain') {
-                const guid = document.getElementById('domain_ruleGuid').value.trim();
-                if(!guid) return alert("Rule Guid is required.");
-                const active = parseInt(document.getElementById('domain_activeTime').value) || 0;
-                const idle = parseInt(document.getElementById('domain_idleTime').value) || 0;
-                
-                entry = {
-                    RuleGuid: guid,
-                    ActiveTimeInSeconds: active + idle, // Extension logic combines them
-                    IdleTimeInSeconds: idle,
-                    InputFrequency: parseInt(document.getElementById('domain_inputFreq').value) || 0,
-                    CreatedDate: date,
-                    CreatedTime: time
-                };
-            } 
-            else if (currentSchema === 'task') {
-                const taskId = document.getElementById('task_id').value.trim();
-                if(!taskId) return alert("Task ID is required.");
-                
-                entry = {
-                    TaskId: taskId,
-                    TimeInSecs: parseInt(document.getElementById('task_time').value) || 0,
-                    CreatedDate: date
-                    // Note: Task sync does not send CreatedTime
-                };
-            } 
-            else if (currentSchema === 'project') {
-                const projectId = document.getElementById('project_id').value.trim();
-                if(!projectId) return alert("Project ID is required.");
-                
-                entry = {
-                    ProjectId: projectId,
-                    TeamId: document.getElementById('project_teamId').value.trim() || null,
-                    TimeSpentInSecs: parseInt(document.getElementById('project_time').value) || 0,
-                    IsV2: true, // Hardcoded in extension
-                    CreatedDate: date,
-                    CreatedTime: time
-                };
-            }
-
-            payloadQueue.push(entry);
-            renderTable();
-        });
-
-        // Update Table Headers based on Schema
-        function updateTableHeaders() {
-            const thead = document.getElementById('tableHead');
-            if (currentSchema === 'domain') {
-                thead.innerHTML = `<tr><th>RuleGuid</th><th>Total Time (s)</th><th>Idle Time</th><th>Action</th></tr>`;
-            } else if (currentSchema === 'task') {
-                thead.innerHTML = `<tr><th>TaskId</th><th>Time (s)</th><th>Date</th><th>Action</th></tr>`;
-            } else if (currentSchema === 'project') {
-                thead.innerHTML = `<tr><th>ProjectId</th><th>Time (s)</th><th>TeamId</th><th>Action</th></tr>`;
-            }
-        }
-
-        // Render Table Rows
-        function renderTable() {
-            const tbody = document.getElementById('tableBody');
-            tbody.innerHTML = '';
-            document.getElementById('entryCount').innerText = payloadQueue.length;
-
-            payloadQueue.forEach((item, index) => {
-                const tr = document.createElement('tr');
-                if (currentSchema === 'domain') {
-                    tr.innerHTML = `<td><code>${item.RuleGuid.substring(0,8)}...</code></td><td>${item.ActiveTimeInSeconds}</td><td>${item.IdleTimeInSeconds}</td>`;
-                } else if (currentSchema === 'task') {
-                    tr.innerHTML = `<td><code>${item.TaskId.substring(0,8)}...</code></td><td>${item.TimeInSecs}</td><td>${item.CreatedDate}</td>`;
-                } else if (currentSchema === 'project') {
-                    tr.innerHTML = `<td><code>${item.ProjectId.substring(0,8)}...</code></td><td>${item.TimeSpentInSecs}</td><td>${item.TeamId || 'N/A'}</td>`;
-                }
-                tr.innerHTML += `<td><button class="btn-danger" onclick="removeEntry(${index})">Remove</button></td>`;
-                tbody.appendChild(tr);
-            });
-            
-            document.getElementById('outputSection').style.display = 'none';
-        }
-
-        window.removeEntry = function(index) {
-            payloadQueue.splice(index, 1);
-            renderTable();
-        }
-
-        // --- Cryptography ---
-        function utf8ToBase64(str) {
-            try {
-                const utf8Bytes = new TextEncoder().encode(str);
-                let binaryString = "";
-                for (let i = 0; i < utf8Bytes.length; i++) {
-                    binaryString += String.fromCharCode(utf8Bytes[i]);
-                }
-                return btoa(binaryString);
-            } catch (e) { return null; }
-        }
-
-        async function computeHMACSHA256(data, secretKey) {
-            try {
-                const encoder = new TextEncoder();
-                const keyMaterial = await crypto.subtle.importKey("raw", encoder.encode(secretKey), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-                const signatureBuffer = await crypto.subtle.sign("HMAC", keyMaterial, encoder.encode(data));
-                return Array.from(new Uint8Array(signatureBuffer)).map(b => b.toString(16).padStart(2, "0")).join("");
-            } catch (e) { return null; }
-        }
-
-        // --- Generation Logic ---
-        document.getElementById('generateBtn').addEventListener('click', async () => {
-            if (payloadQueue.length === 0) return alert("Please add at least one entry to the payload queue.");
-            
-            const secretKey = document.getElementById('secretKey').value.trim();
-            if (!secretKey) return alert("Please enter your Secret Key (WebExtPSK).");
-
-            const rawJsonStr = JSON.stringify(payloadQueue);
-            const base64EncodedPayload = utf8ToBase64(rawJsonStr);
-            const hmacSignature = await computeHMACSHA256(base64EncodedPayload, secretKey);
-
-            if (!hmacSignature) return alert("Failed to generate HMAC signature.");
-
-            const queryParams = `?payload=${encodeURIComponent(base64EncodedPayload)}&hash=${encodeURIComponent(hmacSignature)}`;
-            
-            document.getElementById('outJson').value = JSON.stringify(payloadQueue, null, 2);
-            document.getElementById('outQuery').value = queryParams;
-            document.getElementById('outputSection').style.display = 'block';
-        });
-    </script>
-</body>
-</html>
+const now = () => new Date(), two = n => String(n).padStart(2, '0');
+const today = () => { const d = now(); return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`; };
+const clock = () => { const d = now(); return `${two(d.getHours())}:${two(d.getMinutes())}:${two(d.getSeconds())}`; };
+const date = ['createdDate', 'Created date', 'date'], time = ['createdTime', 'Created time', 'time'];
+const int = v => parseInt(v, 10) || 0, short = s => s ? (s.length > 8 ? s.slice(0, 8) + '…' : s) : 'None';
+// id, label, type, default, full width, hint
+const SCHEMAS = {
+  domain: { fields: [['domain_ruleGuid', 'Rule GUID', 'text', '', 1], ['domain_activeTime', 'Active time (seconds)', 'number', 120], ['domain_idleTime', 'Idle time (seconds)', 'number', 15], ['domain_inputFreq', 'Input frequency', 'number', 45, 1], date, time],
+    hint: ['domain_activeTime', 'Sent as active plus idle.'],
+    make: f => ({ RuleGuid: f.domain_ruleGuid, ActiveTimeInSeconds: int(f.domain_activeTime) + int(f.domain_idleTime), IdleTimeInSeconds: int(f.domain_idleTime), InputFrequency: int(f.domain_inputFreq), CreatedDate: f.createdDate, CreatedTime: f.createdTime }),
+    head: ['Rule GUID', 'Total (s)', 'Idle (s)'], row: e => [e.RuleGuid, e.ActiveTimeInSeconds, e.IdleTimeInSeconds] },
+  task: { fields: [['task_id', 'Task ID (GUID)', 'text', '', 1], ['task_time', 'Time spent (seconds)', 'number', 300], date],
+    make: f => ({ TaskId: f.task_id, TimeInSecs: int(f.task_time), CreatedDate: f.createdDate }),
+    head: ['Task ID', 'Time (s)', 'Date'], row: e => [e.TaskId, e.TimeInSecs, e.CreatedDate] },
+  project: { fields: [['project_id', 'Project ID (GUID)', 'text', '', 1], ['project_teamId', 'Team ID (optional)', 'text', '', 1], ['project_time', 'Time spent (seconds)', 'number', 600, 1], date, time],
+    make: f => ({ ProjectId: f.project_id, TeamId: f.project_teamId || null, TimeSpentInSecs: int(f.project_time), IsV2: true, CreatedDate: f.createdDate, CreatedTime: f.createdTime }),
+    head: ['Project ID', 'Time (s)', 'Team ID'], row: e => [e.ProjectId, e.TimeSpentInSecs, short(e.TeamId)] } };
+let schema = 'domain', queue = [], query = '', kept = {};
+const values = () => Object.fromEntries(SCHEMAS[schema].fields.map(([id]) => [id, $(id).value.trim()]));
+function drawForm() {
+  const s = SCHEMAS[schema];
+  $('fields').innerHTML = s.fields.map(([id, label, type, def = '', full], i) => `<div class="${full ? 'full' : ''}"><label for="${id}">${label}</label><input id="${id}" type="${type}" ${type === 'text' ? 'class="m" spellcheck="false" autocomplete="off" placeholder="For example, 550e8400-e29b-…"' : ''} ${type === 'number' ? 'min="0"' : ''} ${type === 'time' ? 'step="1"' : ''}>${i ? '' : '<p class="err" id="ferr" role="alert"></p>'}${s.hint?.[0] === id ? `<p class="hint">${s.hint[1]}</p>` : ''}</div>`).join('');
+  for (const [id, , type, def = ''] of s.fields) $(id).value = kept[id] ?? (type === 'date' ? today() : type === 'time' ? clock() : def);
+  document.querySelector(`[name=syncType][value=${schema}]`).checked = true;
+}
+const hideOutput = () => $('outputSection').hidden = true;
+function drawQueue() {
+  const s = SCHEMAS[schema];
+  hideOutput(); $('gerr').textContent = '';
+  $('entryCount').textContent = queue.length + (queue.length === 1 ? ' entry' : ' entries');
+  $('empty').hidden = !!queue.length; $('payloadTable').hidden = !queue.length;
+  $('tableHead').innerHTML = `<tr>${s.head.map(h => `<th>${h}</th>`).join('')}<th><span style="position:absolute;clip-path:inset(50%)">Remove</span></th></tr>`;
+  $('tableBody').innerHTML = queue.map((e, i) => { const [id, a, b] = s.row(e); return `<tr><td><code title="${esc(id)}">${esc(short(id))}</code></td><td>${esc(a)}</td><td>${esc(b)}</td><td><button class="quiet" data-i="${i}" aria-label="Remove entry ${i + 1}">Remove</button></td></tr>`; }).join('');
+}
+function setSchema(v) { Object.assign(kept, values()); schema = v; queue = []; drawForm(); drawQueue(); }
+document.querySelectorAll('[name=syncType]').forEach(r => r.onchange = () => setSchema(r.value));
+$('form').onsubmit = e => {
+  e.preventDefault();
+  const [id, label] = SCHEMAS[schema].fields[0], f = values();
+  $('ferr').textContent = f[id] ? '' : label.replace(' (GUID)', '') + ' is required.';
+  $(id).setAttribute('aria-invalid', !f[id]);
+  if (!f[id]) return $(id).focus();
+  queue.push(SCHEMAS[schema].make(f)); drawQueue();
+};
+$('tableBody').onclick = e => { const b = e.target.closest('[data-i]'); if (b) { queue.splice(+b.dataset.i, 1); drawQueue(); } };
+$('secretKey').oninput = hideOutput;
+function utf8ToBase64(s) { let b = ''; for (const x of new TextEncoder().encode(s)) b += String.fromCharCode(x); return btoa(b); }
+async function computeHMACSHA256(data, secretKey) {
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey('raw', enc.encode(secretKey), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return [...new Uint8Array(await crypto.subtle.sign('HMAC', key, enc.encode(data)))].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+async function generate() {
+  const key = $('secretKey').value.trim();
+  $('gerr').textContent = !queue.length ? 'Add at least one entry to the queue first.' : !key ? 'Enter the secret key to sign the payload.' : '';
+  if ($('gerr').textContent) return hideOutput();
+  try {
+    const payload = utf8ToBase64(JSON.stringify(queue));
+    query = `?payload=${encodeURIComponent(payload)}&hash=${await computeHMACSHA256(payload, key)}`;
+    $('outQuery').textContent = query; $('outJson').innerHTML = tint(JSON.stringify(queue, null, 2)); $('outputSection').hidden = false;
+  } catch (e) { $('gerr').textContent = 'Could not sign the payload. ' + e.message; }
+}
+$('generateBtn').onclick = generate;
+$('copyQ').onclick = e => copy(e.currentTarget, query);
+$('copyJ').onclick = e => copy(e.currentTarget, $('outJson').textContent);
+$('clear').onclick = () => { kept = {}; queue = []; $('secretKey').value = ''; drawForm(); drawQueue(); };
+$('sample').onclick = () => {
+  kept = { domain_ruleGuid: 'c81d4e2e-bcf2-41e6-869b-7df92533d2db' }; schema = 'domain'; drawForm();
+  const mk = (g, a, i, n) => SCHEMAS.domain.make({ domain_ruleGuid: g, domain_activeTime: a, domain_idleTime: i, domain_inputFreq: n, createdDate: today(), createdTime: '10:42:18' });
+  queue = [mk('550e8400-e29b-41d4-a716-446655440000', 120, 15, 45), mk('7d444840-9dc0-41d1-b245-5ffdce74fad2', 860, 40, 212)];
+  $('secretKey').value = 'sample-key'; drawQueue(); generate();
+};
+drawForm();
+drawQueue();
+}
+</script>
+</body></html>
