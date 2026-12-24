@@ -49,3 +49,7 @@ The whole tool is one file with no build step. Download `index.html` and open it
 - [SQL Statistics Parser](https://github.com/abelparayil/MSSQL-Statistics-Aggregator): add up CPU time, elapsed time and logical reads from SQL Server STATISTICS output
 - [API Payload Decoder & Verifier](https://github.com/abelparayil/PPLIO-API-Payload-Decoder-Verifier): decode a Base64 API payload and verify its HMAC-SHA256 hash
 - [Encrypted Storage Data Decryptor](https://github.com/abelparayil/PPLIO-Encrypted-Storage-Data-Decryptor): decrypt AES-GCM strings from browser local storage into readable JSON
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
